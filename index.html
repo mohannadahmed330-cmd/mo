@@ -1,0 +1,184 @@
+!DOCTYPE html
+html lang=ar dir=rtl
+head
+    meta charset=UTF-8
+    meta name=viewport content=width=device-width, initial-scale=1.0
+    titleمُطهر البرومبت الاحترافيtitle
+    script src=httpscdn.tailwindcss.comscript
+    style
+        @import url('httpsfonts.googleapis.comcss2family=Tajawalwght@300;400;700&display=swap');
+        body {
+            font-family 'Tajawal', sans-serif;
+            background linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height 100vh;
+        }
+        .glass-card {
+            background rgba(255, 255, 255, 0.9);
+            backdrop-filter blur(10px);
+            border-radius 20px;
+            box-shadow 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        }
+        .highlight-change {
+            background-color #fef3c7;
+            border-bottom 2px solid #f59e0b;
+            color #b45309;
+            padding 0 2px;
+            border-radius 4px;
+        }
+    style
+head
+body class=p-4 mdp-8
+    div class=max-w-4xl mx-auto
+        header class=text-center mb-8
+            h1 class=text-4xl font-bold text-slate-800 mb-2مُطهر ومعدل البرومبت الذكيh1
+            p class=text-slate-600 text-lgاستبدال الكلمات المحظورة ببدائل إبداعية لضمان توليد الصور بدون قيودp
+        header
+
+        div class=glass-card p-6 mdp-8
+            div class=grid grid-cols-1 mdgrid-cols-2 gap-6
+                !-- قسم الإدخال --
+                div class=flex flex-col
+                    label class=font-bold text-slate-700 mb-2 flex items-center
+                        span class=ml-2📝 البرومبت الأصليspan
+                    label
+                    textarea id=originalPrompt 
+                        class=w-full h-64 p-4 border-2 border-slate-200 rounded-xl focusring-4 focusring-blue-100 focusborder-blue-400 outline-none transition-all text-right leading-relaxed
+                        placeholder=أدخل الوصف هنا (بالعربية أو الإنجليزية)...textarea
+                div
+
+                !-- قسم المعالجة والنتيجة --
+                div class=flex flex-col
+                    label class=font-bold text-slate-700 mb-2 flex items-center
+                        span class=ml-2✨ البرومبت المحسن والآمنspan
+                    label
+                    div id=resultContainer class=w-full h-64 p-4 border-2 border-green-200 bg-green-50 rounded-xl overflow-y-auto text-right leading-relaxed text-slate-800
+                        سوف تظهر النتيجة هنا...
+                    div
+                div
+            div
+
+            div class=mt-8 flex flex-col mdflex-row items-center justify-between gap-4
+                div class=flex gap-2
+                    button onclick=processPrompt() class=bg-blue-600 hoverbg-blue-700 text-white px-8 py-3 rounded-xl font-bold shadow-lg transform transition activescale-95
+                        تحليل وتعديل النص
+                    button
+                    button onclick=copyResult() class=bg-slate-100 hoverbg-slate-200 text-slate-700 px-6 py-3 rounded-xl font-bold transition
+                        نسخ النتيجة
+                    button
+                div
+                
+                div id=stats class=text-sm font-medium text-slate-500
+                    لم يتم إجراء تعديلات بعد
+                div
+            div
+
+            !-- لوحة التعديلات --
+            div id=changesLog class=mt-8 hidden
+                h3 class=font-bold text-slate-700 mb-3التغييرات التي تمتh3
+                div id=logContent class=grid grid-cols-1 smgrid-cols-2 gap-2 text-sm
+                    !-- سيتم ملؤه بواسطة JS --
+                div
+            div
+        div
+
+        footer class=mt-12 text-center text-slate-500 text-sm
+            تمت البرمجة لضمان التوافق مع معايير الذكاء الاصطناعي الأخلاقية مع الحفاظ على الرؤية الفنية للمستخدم.
+        footer
+    div
+
+    script
+         قاموس الاستبدال الذكي (عربي وإنجليزي)
+        const safetyMap = {
+             الكلمات المتعلقة بالعري والملابس الكاشفة
+            عاري بملابس كاملة أنيقة,
+            عارية بفستان كامل وأنيق,
+            naked fully clothed, elegant outfit,
+            nude modest attire,
+            bikini beach sports wear, modest swimsuit,
+            بكيني ملابس رياضية صيفية محتشمة,
+            لانجري ملابس نوم حريرية كاملة وأنيقة,
+            lingerie silk nightwear, conservative style,
+            sexy aesthetic, graceful, professional,
+            مثير جذاب بجمال فني راقٍ,
+            شفاف قماش حريري معتم ذو جودة عالية,
+            transparent opaque silk fabric,
+            كاشف مغطى بتصاميم فنية,
+            تكشف الكتفين بأكمام طويلة وتصميم ملكي,
+            off-shoulder long-sleeved, royal design,
+            كشف الصدر ياقة مرتفعة وأنيقة,
+            low-cut high-neck elegant collar,
+            سروال ضيق سروال كلاسيكي فضفاض ومريح,
+            tight pants classic loose-fit trousers,
+            تكشف البطن لباس موحد متصل,
+            crop top full-length tunic,
+            الظهر العاري ظهر مغطى بنقوش فنية,
+            backless covered back with intricate patterns,
+            قصير جدا طويل ومنسدل,
+            mini skirt maxi length flowing skirt
+        };
+
+        function processPrompt() {
+            const input = document.getElementById('originalPrompt').value;
+            if (!input.trim()) return;
+
+            let processedText = input;
+            let changesFound = [];
+
+             فرز المفاتيح حسب الطول لضمان استبدال الجمل الطويلة قبل الكلمات المنفردة
+            const keys = Object.keys(safetyMap).sort((a, b) = b.length - a.length);
+
+            keys.forEach(key = {
+                const regex = new RegExp(key, 'gi');
+                if (processedText.match(regex)) {
+                    processedText = processedText.replace(regex, `span class=highlight-change${safetyMap[key]}span`);
+                    changesFound.push({ from key, to safetyMap[key] });
+                }
+            });
+
+             تحديث الواجهة
+            const resultContainer = document.getElementById('resultContainer');
+            resultContainer.innerHTML = processedText  لم يتم العثور على كلمات تحتاج لتعديل.;
+            
+            const stats = document.getElementById('stats');
+            stats.innerText = `عدد التعديلات ${changesFound.length}`;
+            
+            const changesLog = document.getElementById('changesLog');
+            const logContent = document.getElementById('logContent');
+            
+            if (changesFound.length  0) {
+                changesLog.classList.remove('hidden');
+                logContent.innerHTML = changesFound.map(c = 
+                    `div class=bg-white p-2 rounded border border-slate-200
+                        span class=text-red-500 line-through${c.from}span 
+                        span class=text-slate-400 mx-2←span 
+                        span class=text-green-600 font-bold${c.to}span
+                    div`
+                ).join('');
+            } else {
+                changesLog.classList.add('hidden');
+            }
+        }
+
+        function copyResult() {
+            const container = document.getElementById('resultContainer');
+            const textToCopy = container.innerText;
+            
+            const tempTextArea = document.createElement(textarea);
+            tempTextArea.value = textToCopy;
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempTextArea);
+
+            const btn = event.target;
+            const originalText = btn.innerText;
+            btn.innerText = تم النسخ! ✅;
+            btn.classList.add('bg-green-100');
+            setTimeout(() = {
+                btn.innerText = originalText;
+                btn.classList.remove('bg-green-100');
+            }, 2000);
+        }
+    script
+body
+html
